@@ -100,7 +100,7 @@ function trackCta(location){
      mesmo clique enquanto o direto estiver ativo. */
   if (window.__lttDirectGa4 && typeof gtag === "function") {
     const {event, ...params} = payload;
-    gtag("event", "generate_lead", params);
+    gtag("event", "generate_lead", {...params, transport_type:"beacon"});
   }
 }
 function whatsLink(location, message){
