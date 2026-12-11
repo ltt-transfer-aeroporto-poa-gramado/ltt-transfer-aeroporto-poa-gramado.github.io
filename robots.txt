@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ltt-transfer-aeroporto-poa-gramado.github.io/sitemap.xml
