@@ -8,8 +8,8 @@ const CONFIG = {
   /* WhatsApp: link curto oficial (ex.: "https://wa.link/xxxxxxx").
      Se preenchido, tem prioridade e a mensagem+TAG vai em ?text=.
      Atenção: o encurtador precisa preservar o parâmetro text. */
-  whatsappShortLink: "",            // [PLACEHOLDER] link curto do Eduardo
-  whatsappNumber: "55XXXXXXXXXXX",  // [PLACEHOLDER] fallback wa.me (DDI+DDD+número)
+  whatsappShortLink: "https://wa.me/555193040323", // link curto wa.me (Eduardo, 2026-12-11)
+  whatsappNumber: "555193040323",  // fallback wa.me (DDI+DDD+número, sem o 9 extra)
   ga4Id: "",          // [PLACEHOLDER] GA4 próprio — formato "G-XXXXXXXXXX"
   gtmId: "",          // [PLACEHOLDER] GTM próprio — formato "GTM-XXXXXXX"
   sentryDsn: "",      // [PLACEHOLDER] Sentry próprio — DSN do projeto browser
