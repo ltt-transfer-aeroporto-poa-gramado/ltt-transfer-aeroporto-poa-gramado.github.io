@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://ltt-transfer-aeroporto-poa-gramado.github.io/sitemap.xml
+# [LTT TRANSFER] rebuild 2026-12-11
