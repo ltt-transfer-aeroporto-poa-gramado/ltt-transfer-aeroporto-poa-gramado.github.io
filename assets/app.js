@@ -15,7 +15,6 @@ const CONFIG = {
   sentryDsn: "",      // [PLACEHOLDER] Sentry próprio — DSN do projeto browser
   metaPixelId: "",    // [PLACEHOLDER] Meta Pixel próprio — só dígitos
   clarityId: "",      // [PLACEHOLDER] Microsoft Clarity — ID do projeto
-  adsenseClient: ""   // [PLACEHOLDER] AdSense — formato "ca-pub-0000000000000000"
 };
 
 /* ===== Medição e erros: carrega cada serviço só com o valor real no CONFIG ===== */
@@ -54,11 +53,6 @@ window.dataLayer = window.dataLayer || [];
   if (CONFIG.clarityId) {
     window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments);};
     addScript("https://www.clarity.ms/tag/"+encodeURIComponent(CONFIG.clarityId));
-  }
-  if (CONFIG.adsenseClient) {
-    const j=addScript("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="
-      +encodeURIComponent(CONFIG.adsenseClient));
-    j.crossOrigin="anonymous";
   }
 })();
 
