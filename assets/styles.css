@@ -76,7 +76,7 @@ input:focus,select:focus{border-color:var(--gold)}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .card{background:var(--graphite);border:1px solid var(--line);border-radius:var(--radius);padding:32px}
 .card .num{color:var(--gold);font-weight:800;letter-spacing:.2em;font-size:12px}
-.card h3{font-size:22px;margin:18px 0 12px;letter-spacing:-.01em}
+.card h2,.card h3{font-size:22px;margin:18px 0 12px;letter-spacing:-.01em}
 .card p{color:var(--muted);line-height:1.65;margin:0}
 .faq{display:grid;gap:12px;max-width:900px}
 details{background:var(--graphite);border:1px solid var(--line);border-radius:18px;padding:22px 26px}
