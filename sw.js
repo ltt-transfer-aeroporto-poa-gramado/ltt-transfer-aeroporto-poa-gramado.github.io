@@ -2,7 +2,7 @@
    Imagens não mudam: cache-first com versão no nome do cache.
    HTML: network-first (deploy novo aparece; offline usa o cache).
    Trocar VER a cada deploy que mudar asset sem trocar o ?v=. */
-const VER = "20261211a";
+const VER = "20261211b";
 const CACHE = "ltt-" + VER;
 const PRECACHE = [
   "/", "/index.html", "/servicos.html", "/contato.html", "/sobre.html",
