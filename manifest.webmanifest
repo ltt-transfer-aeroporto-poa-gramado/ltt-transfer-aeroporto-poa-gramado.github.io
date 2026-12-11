@@ -1,0 +1,15 @@
+{
+  "name": "LTT Transfer Executivo",
+  "short_name": "LTT Transfer",
+  "description": "Transfer executivo Aeroporto Salgado Filho (POA) ↔ Gramado. Primeira classe, conforto e segurança.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050607",
+  "theme_color": "#050607",
+  "icons": [
+    {"src": "assets/logo-ltt.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any"},
+    {"src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
