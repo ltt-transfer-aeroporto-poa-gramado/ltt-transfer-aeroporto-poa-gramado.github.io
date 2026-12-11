@@ -204,3 +204,33 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("appinstalled", () => { deferredPrompt = null; hide(); });
   if (isIOS) setTimeout(() => show("ios"), 2500);
 })();
+
+/* ===== Menu mobile (hambúrguer) — exceção Eduardo 2026-12-11 15:39 -03 =====
+   ≤900px: botão no canto direito do header, inicia fechado; clica expande,
+   clica recolhe. Fecha ao clicar num link, fora do header ou com Esc
+   (foco volta ao botão). Ao voltar para desktop, fecha. Sem JS, o
+   <noscript> do header mantém os links acessíveis. */
+(function menuMobile(){
+  const header = document.querySelector("header");
+  const toggle = header && header.querySelector(".menu-toggle");
+  const nav = document.getElementById("nav-principal");
+  if (!header || !toggle || !nav) return;
+  const isOpen = () => header.classList.contains("nav-open");
+  function setOpen(open){
+    header.classList.toggle("nav-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+  }
+  toggle.addEventListener("click", () => setOpen(!isOpen()));
+  nav.addEventListener("click", e => { if (e.target.closest("a")) setOpen(false); });
+  document.addEventListener("click", e => {
+    if (isOpen() && !header.contains(e.target)) setOpen(false);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && isOpen()) { setOpen(false); toggle.focus(); }
+  });
+  const desktop = window.matchMedia("(min-width: 901px)");
+  const onChange = e => { if (e.matches) setOpen(false); };
+  if (desktop.addEventListener) desktop.addEventListener("change", onChange);
+  else if (desktop.addListener) desktop.addListener(onChange);
+})();
