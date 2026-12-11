@@ -10,8 +10,8 @@ const CONFIG = {
      Atenção: o encurtador precisa preservar o parâmetro text. */
   whatsappShortLink: "https://wa.me/555193040323", // link curto wa.me (Eduardo, 2026-12-11)
   whatsappNumber: "555193040323",  // fallback wa.me (DDI+DDD+número, sem o 9 extra)
-  ga4Id: "G-M4MZ0XWV3G", // GA4 próprio (Eduardo, 2026-12-11) — fallback direto se o GTM sair
-  gtmId: "GTM-TS3CQJHG", // GTM próprio (Eduardo, 2026-12-11) — caminho principal de medição
+  ga4Id: "G-M4MZ0XWV3G", // GA4 próprio (Eduardo, 2026-12-11) — Google Tag direta no site
+  gtmId: "GTM-TS3CQJHG", // GTM próprio (Eduardo, 2026-12-11) — dataLayer/eventos, sem GA4 no contêiner
   sentryLoaderKey: "7dc5b340c9c15152aa5f4371386b0c7c", // chave pública do Loader Script (Eduardo, 2026-12-11)
 };
 
@@ -23,17 +23,24 @@ window.dataLayer = window.dataLayer || [];
     if (attrs) Object.entries(attrs).forEach(([k,v]) => j.setAttribute(k,v));
     document.head.appendChild(j); return j;
   };
-  /* Anti-duplicidade: com GTM preenchido, só o contêiner carrega e a tag
-     GA4 deve estar dentro dele (painel do Eduardo). O gtag direto do GA4
-     só entra se o GTM for removido — nunca os dois ao mesmo tempo. */
-  if (CONFIG.gtmId) {
+  /* Causa raiz 2026-12-11: o contêiner GTM publicado não contém a tag
+     GA4 G-M4MZ0XWV3G, então suprimir o gtag direto zerava a coleta.
+     Correção mínima: GTM segue para dataLayer/eventos e a Google Tag
+     GA4 carrega direto no site, uma única vez. NÃO adicionar outra
+     Google Tag GA4 com o mesmo ID dentro do GTM enquanto isto estiver
+     ativo; se um dia a tag migrar para o GTM, remover este bloco direto. */
+  if (CONFIG.gtmId && !window.__lttGtmLoaded) {
+    window.__lttGtmLoaded = true;
     window.dataLayer.push({"gtm.start":Date.now(),event:"gtm.js"});
     addScript("https://www.googletagmanager.com/gtm.js?id="+encodeURIComponent(CONFIG.gtmId));
-  } else if (CONFIG.ga4Id) {
+  }
+  if (CONFIG.ga4Id && !window.__lttGa4Configured) {
+    window.__lttGa4Configured = true;
     window.__lttDirectGa4 = true;
+    window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
+    gtag("js",new Date());
+    gtag("config",CONFIG.ga4Id);
     addScript("https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(CONFIG.ga4Id));
-    window.gtag=function(){window.dataLayer.push(arguments);};
-    gtag("js",new Date()); gtag("config",CONFIG.ga4Id);
   }
   if (CONFIG.sentryLoaderKey) {
     /* Error monitoring enxuto via Loader Script configurado no painel:
@@ -88,10 +95,13 @@ function trackCta(location){
     utm_campaign: o.utm_campaign || ""
   };
   window.dataLayer.push(payload);
-  /* generate_lead direto só no modo GA4 sem GTM; com GTM, o evento
-     click_whatsapp no dataLayer é o gatilho da tag no contêiner. */
-  if (window.__lttDirectGa4 && typeof gtag === "function")
-    gtag("event", "generate_lead", payload);
+  /* Um clique = um click_whatsapp no dataLayer (GTM) + um generate_lead
+     direto no GA4. Não criar tag GA4 de generate_lead no GTM para este
+     mesmo clique enquanto o direto estiver ativo. */
+  if (window.__lttDirectGa4 && typeof gtag === "function") {
+    const {event, ...params} = payload;
+    gtag("event", "generate_lead", params);
+  }
 }
 function whatsLink(location, message){
   const tag = "[LTT-WEB|" + (document.body.dataset.route || "home") + "|" + location + originTag() + "]";
