@@ -10,11 +10,9 @@ const CONFIG = {
      Atenção: o encurtador precisa preservar o parâmetro text. */
   whatsappShortLink: "https://wa.me/555193040323", // link curto wa.me (Eduardo, 2026-12-11)
   whatsappNumber: "555193040323",  // fallback wa.me (DDI+DDD+número, sem o 9 extra)
-  ga4Id: "",          // [PLACEHOLDER] GA4 próprio — formato "G-XXXXXXXXXX"
-  gtmId: "",          // [PLACEHOLDER] GTM próprio — formato "GTM-XXXXXXX"
+  ga4Id: "G-M4MZ0XWV3G", // GA4 próprio (Eduardo, 2026-12-11) — fallback direto se o GTM sair
+  gtmId: "GTM-TS3CQJHG", // GTM próprio (Eduardo, 2026-12-11) — caminho principal de medição
   sentryDsn: "",      // [PLACEHOLDER] Sentry próprio — DSN do projeto browser
-  metaPixelId: "",    // [PLACEHOLDER] Meta Pixel próprio — só dígitos
-  clarityId: "",      // [PLACEHOLDER] Microsoft Clarity — ID do projeto
 };
 
 /* ===== Medição e erros: carrega cada serviço só com o valor real no CONFIG ===== */
@@ -24,10 +22,14 @@ window.dataLayer = window.dataLayer || [];
     const j=document.createElement("script"); j.async=true; j.src=src;
     document.head.appendChild(j); return j;
   };
+  /* Anti-duplicidade: com GTM preenchido, só o contêiner carrega e a tag
+     GA4 deve estar dentro dele (painel do Eduardo). O gtag direto do GA4
+     só entra se o GTM for removido — nunca os dois ao mesmo tempo. */
   if (CONFIG.gtmId) {
     window.dataLayer.push({"gtm.start":Date.now(),event:"gtm.js"});
     addScript("https://www.googletagmanager.com/gtm.js?id="+encodeURIComponent(CONFIG.gtmId));
   } else if (CONFIG.ga4Id) {
+    window.__lttDirectGa4 = true;
     addScript("https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(CONFIG.ga4Id));
     window.gtag=function(){window.dataLayer.push(arguments);};
     gtag("js",new Date()); gtag("config",CONFIG.ga4Id);
@@ -44,15 +46,6 @@ window.dataLayer = window.dataLayer || [];
       };
       addScript("https://js.sentry-cdn.com/"+encodeURIComponent(m[1])+".min.js");
     }
-  }
-  if (CONFIG.metaPixelId) {
-    window.fbq=window.fbq||function(){(window.fbq.queue=window.fbq.queue||[]).push(arguments);};
-    addScript("https://connect.facebook.net/en_US/fbevents.js");
-    fbq("init",CONFIG.metaPixelId); fbq("track","PageView");
-  }
-  if (CONFIG.clarityId) {
-    window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments);};
-    addScript("https://www.clarity.ms/tag/"+encodeURIComponent(CONFIG.clarityId));
   }
 })();
 
@@ -91,8 +84,10 @@ function trackCta(location){
     utm_campaign: o.utm_campaign || ""
   };
   window.dataLayer.push(payload);
-  if (typeof gtag === "function") gtag("event", "generate_lead", payload);
-  if (typeof fbq === "function") fbq("track", "Lead", {content_name: location});
+  /* generate_lead direto só no modo GA4 sem GTM; com GTM, o evento
+     click_whatsapp no dataLayer é o gatilho da tag no contêiner. */
+  if (window.__lttDirectGa4 && typeof gtag === "function")
+    gtag("event", "generate_lead", payload);
 }
 function whatsLink(location, message){
   const tag = "[LTT-WEB|" + (document.body.dataset.route || "home") + "|" + location + originTag() + "]";
