@@ -1,15 +1,92 @@
 {
-  "name": "LTT Transfer Executivo",
-  "short_name": "LTT Transfer",
-  "description": "Transfer executivo Aeroporto Salgado Filho (POA) ↔ Gramado. Primeira classe, conforto e segurança.",
-  "lang": "pt-BR",
-  "start_url": "/",
-  "scope": "/",
-  "display": "standalone",
   "background_color": "#050607",
-  "theme_color": "#050607",
+  "categories": [
+    "travel",
+    "transportation",
+    "business"
+  ],
+  "description": "Transfer executivo Aeroporto Salgado Filho (POA) ↔ Gramado. Primeira classe, conforto e segurança. Orçamento direto no WhatsApp.",
+  "dir": "ltr",
+  "display": "standalone",
   "icons": [
-    {"src": "assets/logo-ltt.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any"},
-    {"src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
-  ]
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "assets/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "assets/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "192x192",
+      "src": "assets/icon-maskable-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "assets/icon-maskable-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "1024x1024",
+      "src": "assets/logo-ltt.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "/",
+  "lang": "pt-BR",
+  "name": "LTT Transfer Executivo",
+  "orientation": "portrait",
+  "scope": "/",
+  "short_name": "LTT Transfer",
+  "shortcuts": [
+    {
+      "description": "Transfer do Aeroporto de Porto Alegre para Gramado",
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "assets/icon-192.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "POA → Gramado",
+      "short_name": "Ida",
+      "url": "/transfer-aeroporto-poa-gramado.html"
+    },
+    {
+      "description": "Transfer de Gramado para o Aeroporto de Porto Alegre",
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "assets/icon-192.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "Gramado → POA",
+      "short_name": "Volta",
+      "url": "/transfer-gramado-aeroporto-poa.html"
+    },
+    {
+      "description": "Fale direto com o responsável e peça orçamento",
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "assets/icon-192.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "Contato e orçamento",
+      "short_name": "Contato",
+      "url": "/contato.html"
+    }
+  ],
+  "start_url": "/?utm_source=pwa",
+  "theme_color": "#050607"
 }
