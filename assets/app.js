@@ -142,3 +142,10 @@ document.getElementById("quote-form")?.addEventListener("submit", e => {
   trackCta("formulario");
   window.open(whatsLink("formulario", linhas.join("\n")), "_blank", "noopener");
 });
+
+/* ===== Cache (Service Worker): imagens/assets cache-first, HTML network-first ===== */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}
