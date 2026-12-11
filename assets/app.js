@@ -12,14 +12,15 @@ const CONFIG = {
   whatsappNumber: "555193040323",  // fallback wa.me (DDI+DDD+número, sem o 9 extra)
   ga4Id: "G-M4MZ0XWV3G", // GA4 próprio (Eduardo, 2026-12-11) — fallback direto se o GTM sair
   gtmId: "GTM-TS3CQJHG", // GTM próprio (Eduardo, 2026-12-11) — caminho principal de medição
-  sentryDsn: "",      // [PLACEHOLDER] Sentry próprio — DSN do projeto browser
+  sentryLoaderKey: "7dc5b340c9c15152aa5f4371386b0c7c", // chave pública do Loader Script (Eduardo, 2026-12-11)
 };
 
 /* ===== Medição e erros: carrega cada serviço só com o valor real no CONFIG ===== */
 window.dataLayer = window.dataLayer || [];
 (function loadIntegrations(){
-  const addScript = src => {
+  const addScript = (src, attrs) => {
     const j=document.createElement("script"); j.async=true; j.src=src;
+    if (attrs) Object.entries(attrs).forEach(([k,v]) => j.setAttribute(k,v));
     document.head.appendChild(j); return j;
   };
   /* Anti-duplicidade: com GTM preenchido, só o contêiner carrega e a tag
@@ -34,18 +35,21 @@ window.dataLayer = window.dataLayer || [];
     window.gtag=function(){window.dataLayer.push(arguments);};
     gtag("js",new Date()); gtag("config",CONFIG.ga4Id);
   }
-  if (CONFIG.sentryDsn) {
-    const m = CONFIG.sentryDsn.match(/^https:\/\/([^@]+)@/);
-    if (m) {
-      window.sentryOnLoad = function(){
-        Sentry.init({dsn:CONFIG.sentryDsn, tracesSampleRate:0.1,
-          beforeSend:event=>{
-            const txt=JSON.stringify(event);
-            return /github_pat_|ghp_|Bearer\s/i.test(txt) ? null : event;
-          }});
-      };
-      addScript("https://js.sentry-cdn.com/"+encodeURIComponent(m[1])+".min.js");
-    }
+  if (CONFIG.sentryLoaderKey) {
+    /* Error monitoring enxuto via Loader Script configurado no painel:
+       sem Session Replay, profiling ou feedback widget no código. */
+    window.sentryOnLoad = function(){
+      Sentry.init({tracesSampleRate:0.1,
+        replaysSessionSampleRate:0, replaysOnErrorSampleRate:0,
+        profilesSampleRate:0,
+        beforeSend:event=>{
+          const txt=JSON.stringify(event);
+          return /github_pat_|ghp_|Bearer\s/i.test(txt) ? null : event;
+        }});
+    };
+    addScript("https://js.sentry-cdn.com/"+
+      encodeURIComponent(CONFIG.sentryLoaderKey)+".min.js",
+      {crossorigin:"anonymous"});
   }
 })();
 
