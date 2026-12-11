@@ -149,3 +149,64 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js").catch(() => {});
   });
 }
+
+/* ===== PWA: opção de instalar o app (só mobile) =====
+   Android/Chrome: captura beforeinstallprompt e dispara o prompt nativo.
+   iOS/Safari: sem esse evento — instrução curta de Tela de Início.
+   Dispensa lembrada por 30 dias; nunca em standalone nem desktop. */
+(function installApp(){
+  const DISMISS_KEY = "ltt_install_dismissed_until";
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches
+    || window.navigator.standalone === true;
+  const isMobile = window.matchMedia("(max-width: 900px)").matches
+    && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (isStandalone || !isMobile) return;
+  try {
+    if (Date.now() < Number(localStorage.getItem(DISMISS_KEY) || 0)) return;
+  } catch(e){}
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let deferredPrompt = null;
+  let banner = null;
+
+  function dismiss(){
+    try { localStorage.setItem(DISMISS_KEY, String(Date.now() + 30*24*60*60*1000)); } catch(e){}
+    hide();
+  }
+  function hide(){ if (banner) { banner.remove(); banner = null; } }
+  function show(mode){
+    if (banner) return;
+    banner = document.createElement("div");
+    banner.className = "install-banner";
+    banner.setAttribute("role", "region");
+    banner.setAttribute("aria-label", "Instalar o aplicativo LTT Transfer");
+    const text = mode === "ios"
+      ? "<strong>Instale o app LTT Transfer</strong><span>Toque em Compartilhar e depois em \u201CAdicionar à Tela de Início\u201D.</span>"
+      : "<strong>Instale o app LTT Transfer</strong><span>Acesso rápido ao orçamento, direto da tela inicial.</span>";
+    banner.innerHTML =
+      '<img src="/assets/icon-192.png" alt="" width="44" height="44">' +
+      '<div class="install-text">' + text + "</div>" +
+      (mode === "prompt"
+        ? '<button type="button" class="btn btn-whats install-btn" aria-label="Instalar o aplicativo LTT Transfer">Instalar app</button>'
+        : "") +
+      '<button type="button" class="install-close" aria-label="Fechar aviso de instalação">&times;</button>';
+    document.body.appendChild(banner);
+    banner.querySelector(".install-close").addEventListener("click", dismiss);
+    const btn = banner.querySelector(".install-btn");
+    if (btn) btn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice.catch(() => null);
+      deferredPrompt = null;
+      if (choice && choice.outcome === "accepted") hide(); else dismiss();
+    });
+  }
+
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    show("prompt");
+  });
+  window.addEventListener("appinstalled", () => { deferredPrompt = null; hide(); });
+  if (isIOS) setTimeout(() => show("ios"), 2500);
+})();
