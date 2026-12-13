@@ -67,15 +67,24 @@ window.dataLayer = window.dataLayer || [];
   const found = {};
   keys.forEach(k => { if (params.get(k)) found[k] = params.get(k); });
   try {
-    if (Object.keys(found).length && !sessionStorage.getItem("ltt_origin")) {
+    let atual = null;
+    try { atual = JSON.parse(sessionStorage.getItem("ltt_origin") || "null"); }
+    catch(e) { atual = null; }
+    if (Object.keys(found).length &&
+        !(atual && typeof atual === "object" && !Array.isArray(atual))) {
       sessionStorage.setItem("ltt_origin", JSON.stringify(found));
     }
   } catch(e){ /* storage bloqueado não pode matar CTA/form/menu */ }
 })();
-const limpaTag = v => String(v || "").replace(/[|\]\[\r\n]/g, "").slice(0, 60);
+/* Corte por code points: slice por code units cortava emoji na posição
+   60 e encodeURIComponent lançava URIError, matando menu/form/PWA. */
+const semSurrogateSolto = v => String(v || "")
+  .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "");
+const limpaTag = v => [...semSurrogateSolto(v).replace(/[|\]\[\r\n]/g, "")]
+  .slice(0, 60).join("");
 function originTag(){
   try {
-    const o = JSON.parse(sessionStorage.getItem("ltt_origin") || "{}");
+    const o = originParams();
     if (o.utm_source) return "|" + limpaTag(o.utm_source) +
       (o.utm_medium ? "/" + limpaTag(o.utm_medium) : "");
     if (o.gclid) return "|google/cpc";
@@ -83,12 +92,19 @@ function originTag(){
   return "";
 }
 function originParams(){
-  try { return JSON.parse(sessionStorage.getItem("ltt_origin") || "{}"); }
-  catch(e){ return {}; }
+  try {
+    const o = JSON.parse(sessionStorage.getItem("ltt_origin") || "{}");
+    return o && typeof o === "object" && !Array.isArray(o) ? o : {};
+  } catch(e){ return {}; }
 }
 
 /* ===== CTA metrificável: evento + TAG na mensagem ===== */
+const ultimoLeadEm = {};
 function trackCta(location){
+  const agora = Date.now();
+  if (agora - (ultimoLeadEm[location] || 0) < 1500)
+    return false; /* double-tap no mesmo CTA não duplica lead */
+  ultimoLeadEm[location] = agora;
   const o = originParams();
   const payload = {
     event: "click_whatsapp",
@@ -106,6 +122,7 @@ function trackCta(location){
     const {event, ...params} = payload;
     gtag("event", "generate_lead", {...params, transport_type:"beacon"});
   }
+  return true;
 }
 function whatsLink(location, message){
   const tag = "[LTT-WEB|" + (document.body.dataset.route || "home") + "|" + location + originTag() + "]";
@@ -140,10 +157,13 @@ document.getElementById("quote-form")?.addEventListener("submit", e => {
     document.getElementById("destino").focus();
     return;
   }
-  const v = id => document.getElementById(id).value
-    .replace(/[\r\n\[\]]/g, " ").trim(); /* sem injeção de linha/TAG falsa */
+  const v = id => [...semSurrogateSolto(document.getElementById(id).value)
+    .replace(/[\r\n\[\]]/g, " ")].slice(0, 120).join("").trim();
+  /* sem injeção de linha/TAG falsa e sem URL gigante por nome/hora */
   const hoje = new Date().toLocaleDateString("en-CA");
-  if (v("data") && v("data") < hoje) {
+  const dataReal = /^\d{4}-\d{2}-\d{2}$/.test(v("data")) &&
+    new Date(v("data") + "T12:00:00Z").toISOString().slice(0, 10) === v("data");
+  if (v("data") && (!dataReal || v("data") < hoje)) {
     alert("A data escolhida já passou. Confira a data da viagem.");
     document.getElementById("data").focus();
     return;
@@ -156,7 +176,7 @@ document.getElementById("quote-form")?.addEventListener("submit", e => {
     "Passageiros: " + v("passageiros") + " · Bagagem: " + v("bagagem")
   ];
   if (v("nome")) linhas.push("Nome: " + v("nome"));
-  trackCta("formulario");
+  if (!trackCta("formulario")) return; /* submit repetido não duplica */
   window.open(whatsLink("formulario", linhas.join("\n")), "_blank", "noopener");
 });
 
@@ -185,6 +205,12 @@ if ("serviceWorker" in navigator) {
     || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   let deferredPrompt = null;
   let banner = null;
+  let iosTimer = null;
+  let promptEmUso = false;
+  const dispensado = () => {
+    try { return Date.now() < Number(localStorage.getItem(DISMISS_KEY) || 0); }
+    catch(e){ return false; }
+  };
 
   function dismiss(){
     try { localStorage.setItem(DISMISS_KEY, String(Date.now() + 30*24*60*60*1000)); } catch(e){}
@@ -192,7 +218,7 @@ if ("serviceWorker" in navigator) {
   }
   function hide(){ if (banner) { banner.remove(); banner = null; } }
   function show(mode){
-    if (banner) return;
+    if (banner || dispensado()) return;
     banner = document.createElement("div");
     banner.className = "install-banner";
     banner.setAttribute("role", "region");
@@ -211,7 +237,8 @@ if ("serviceWorker" in navigator) {
     banner.querySelector(".install-close").addEventListener("click", dismiss);
     const btn = banner.querySelector(".install-btn");
     if (btn) btn.addEventListener("click", async () => {
-      if (!deferredPrompt) return;
+      if (!deferredPrompt || promptEmUso) return;
+      promptEmUso = true;
       deferredPrompt.prompt();
       const choice = await deferredPrompt.userChoice.catch(() => null);
       deferredPrompt = null;
@@ -224,8 +251,12 @@ if ("serviceWorker" in navigator) {
     deferredPrompt = e;
     show("prompt");
   });
-  window.addEventListener("appinstalled", () => { deferredPrompt = null; hide(); });
-  if (isIOS) setTimeout(() => show("ios"), 2500);
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    if (iosTimer) clearTimeout(iosTimer);
+    hide();
+  });
+  if (isIOS) iosTimer = setTimeout(() => show("ios"), 2500);
 })();
 
 /* ===== Menu mobile (hambúrguer) — exceção Eduardo 2026-12-11 15:39 -03 =====

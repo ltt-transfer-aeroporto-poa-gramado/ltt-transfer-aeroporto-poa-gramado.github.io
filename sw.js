@@ -1,7 +1,7 @@
 /* [LTT TRANSFER] Service Worker (PWA) — app shell em precache,
    assets/imagens cache-first, HTML network-first com fallback offline.
    Trocar VER a cada deploy que mudar asset (e o ?v= nas páginas). */
-const VER = "20261213a";
+const VER = "20261213b";
 const CACHE = "ltt-v" + VER;
 const RUNTIME = "ltt-runtime-" + VER;
 const OFFLINE = "/offline.html";
@@ -58,7 +58,7 @@ self.addEventListener("fetch", e => {
         .then(res => {
           if (res.ok) {
             const copy = res.clone();
-            caches.open(RUNTIME).then(c => c.put(request, copy));
+            caches.open(RUNTIME).then(c => c.put(request, copy)).catch(() => {});
           }
           return res;
         })
@@ -79,7 +79,7 @@ self.addEventListener("fetch", e => {
         hit || fetch(request).then(res => {
           if (res.ok) {
             const copy = res.clone();
-            caches.open(RUNTIME).then(c => c.put(request, copy));
+            caches.open(RUNTIME).then(c => c.put(request, copy)).catch(() => {});
           }
           return res;
         })
