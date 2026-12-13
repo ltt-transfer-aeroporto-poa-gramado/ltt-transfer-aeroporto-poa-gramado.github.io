@@ -1,7 +1,7 @@
 /* [LTT TRANSFER] Service Worker (PWA) — app shell em precache,
    assets/imagens cache-first, HTML network-first com fallback offline.
    Trocar VER a cada deploy que mudar asset (e o ?v= nas páginas). */
-const VER = "20261211m";
+const VER = "20261212n";
 const CACHE = "ltt-v" + VER;
 const RUNTIME = "ltt-runtime-" + VER;
 const OFFLINE = "/offline.html";
@@ -10,6 +10,7 @@ const PRECACHE = [
   "/transfer-aeroporto-poa-gramado.html", "/transfer-gramado-aeroporto-poa.html",
   "/como-ir-do-aeroporto-de-porto-alegre-para-gramado.html",
   "/voo-para-porto-alegre-transfer-gramado.html",
+  "/politica-de-privacidade.html", "/termos-de-uso.html",
   OFFLINE,
   "/assets/styles.css?v=" + VER, "/assets/app.js?v=" + VER,
   "/assets/hero-aeroporto.webp?v=" + VER, "/assets/serra-gramado.webp?v=" + VER,

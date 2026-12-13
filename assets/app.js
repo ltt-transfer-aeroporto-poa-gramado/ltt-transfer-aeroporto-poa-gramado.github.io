@@ -66,14 +66,18 @@ window.dataLayer = window.dataLayer || [];
   const keys = ["utm_source","utm_medium","utm_campaign","gclid"];
   const found = {};
   keys.forEach(k => { if (params.get(k)) found[k] = params.get(k); });
-  if (Object.keys(found).length && !sessionStorage.getItem("ltt_origin")) {
-    sessionStorage.setItem("ltt_origin", JSON.stringify(found));
-  }
+  try {
+    if (Object.keys(found).length && !sessionStorage.getItem("ltt_origin")) {
+      sessionStorage.setItem("ltt_origin", JSON.stringify(found));
+    }
+  } catch(e){ /* storage bloqueado não pode matar CTA/form/menu */ }
 })();
+const limpaTag = v => String(v || "").replace(/[|\]\[\r\n]/g, "").slice(0, 60);
 function originTag(){
   try {
     const o = JSON.parse(sessionStorage.getItem("ltt_origin") || "{}");
-    if (o.utm_source) return "|" + o.utm_source + (o.utm_medium ? "/" + o.utm_medium : "");
+    if (o.utm_source) return "|" + limpaTag(o.utm_source) +
+      (o.utm_medium ? "/" + limpaTag(o.utm_medium) : "");
     if (o.gclid) return "|google/cpc";
   } catch(e){}
   return "";
@@ -116,6 +120,9 @@ const DEFAULT_MSG = "Olá! Vim pelo site e quero um orçamento de transfer Aerop
 document.querySelectorAll("[data-cta]").forEach(el => {
   const loc = el.dataset.cta;
   if (el.tagName === "A") el.href = whatsLink(loc, DEFAULT_MSG);
+  /* Botão submit do formulário: quem conta é o submit (1 lead), não o
+     clique genérico — antes contava click_whatsapp/generate_lead 2x. */
+  if (el.type === "submit") return;
   el.addEventListener("click", () => trackCta(loc));
 });
 
@@ -133,7 +140,14 @@ document.getElementById("quote-form")?.addEventListener("submit", e => {
     document.getElementById("destino").focus();
     return;
   }
-  const v = id => document.getElementById(id).value.trim();
+  const v = id => document.getElementById(id).value
+    .replace(/[\r\n\[\]]/g, " ").trim(); /* sem injeção de linha/TAG falsa */
+  const hoje = new Date().toLocaleDateString("en-CA");
+  if (v("data") && v("data") < hoje) {
+    alert("A data escolhida já passou. Confira a data da viagem.");
+    document.getElementById("data").focus();
+    return;
+  }
   const data = v("data") ? v("data").split("-").reverse().join("/") : "a definir";
   const linhas = [
     "Olá! Vim pelo site e quero um orçamento de transfer.",
