@@ -6,7 +6,7 @@ const CACHE = "ltt-v" + VER;
 const RUNTIME = "ltt-runtime-" + VER;
 const OFFLINE = "/offline.html";
 const PRECACHE = [
-  "/", "/index.html", "/servicos.html", "/contato.html", "/sobre.html",
+  "/", "/servicos.html", "/contato.html", "/sobre.html",
   "/transfer-aeroporto-poa-gramado.html", "/transfer-gramado-aeroporto-poa.html",
   "/como-ir-do-aeroporto-de-porto-alegre-para-gramado.html",
   "/voo-para-porto-alegre-transfer-gramado.html",
