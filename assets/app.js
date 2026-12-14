@@ -133,7 +133,15 @@ function whatsLink(location, message){
   }
   return "https://wa.me/" + CONFIG.whatsappNumber + "?text=" + text;
 }
-const DEFAULT_MSG = "Olá! Vim pelo site e quero um orçamento de transfer Aeroporto POA ↔ Gramado.";
+const MSG_POR_ROTA = {
+  "rota-poa-gramado": "Olá! Vim pelo site e quero um orçamento de transfer do Aeroporto POA para Gramado.",
+  "rota-gramado-poa": "Olá! Vim pelo site e quero um orçamento de transfer de Gramado para o Aeroporto POA.",
+  "servicos": "Olá! Vim pelo site e quero um orçamento de transfer Aeroporto POA ↔ Gramado, ida e volta.",
+  "guia-como-ir": "Olá! Vim pelo guia do site e quero um orçamento de transfer do Aeroporto POA para Gramado.",
+  "guia-voo-poa": "Olá! Vim pelo guia do site e quero um orçamento de transfer do Aeroporto POA para Gramado."
+};
+const DEFAULT_MSG = MSG_POR_ROTA[document.body.dataset.route] ||
+  "Olá! Vim pelo site e quero um orçamento de transfer Aeroporto POA ↔ Gramado.";
 document.querySelectorAll("[data-cta]").forEach(el => {
   const loc = el.dataset.cta;
   if (el.tagName === "A") el.href = whatsLink(loc, DEFAULT_MSG);
