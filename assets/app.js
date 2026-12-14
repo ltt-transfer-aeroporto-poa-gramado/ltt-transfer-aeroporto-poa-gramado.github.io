@@ -138,7 +138,8 @@ const MSG_POR_ROTA = {
   "rota-gramado-poa": "Olá! Vim pelo site e quero um orçamento de transfer de Gramado para o Aeroporto POA.",
   "servicos": "Olá! Vim pelo site e quero um orçamento de transfer Aeroporto POA ↔ Gramado, ida e volta.",
   "guia-como-ir": "Olá! Vim pelo guia do site e quero um orçamento de transfer do Aeroporto POA para Gramado.",
-  "guia-voo-poa": "Olá! Vim pelo guia do site e quero um orçamento de transfer do Aeroporto POA para Gramado."
+  "guia-voo-poa": "Olá! Vim pelo guia do site e quero um orçamento de transfer do Aeroporto POA para Gramado.",
+  "guia-gramado": "Olá! Vim pelo guia de Gramado do site e quero um orçamento de transfer Aeroporto POA ↔ Gramado."
 };
 const DEFAULT_MSG = MSG_POR_ROTA[document.body.dataset.route] ||
   "Olá! Vim pelo site e quero um orçamento de transfer Aeroporto POA ↔ Gramado.";
